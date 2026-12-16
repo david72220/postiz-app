@@ -12,6 +12,7 @@ Le code modifié est public ici, conformément à l'article 13 de l'AGPL.
 | page guard | `updateIntegration` (seul écrivain d'une Page choisie, toutes routes) refuse 409 une Page déjà reliée à un autre canal vivant : une seule organisation pour tous les clients, la rechoisir donnait à l'autre canal le jeton du nouveau venu et supprimait le nouveau canal. La réponse de `social-connect` ne renvoie plus les jetons des Pages |
 | frontend | page de retour : si l'application d'origine a demandé un retour (`returnURL`) et que le canal attend sa Page, redirection immédiate au lieu de l'écran de choix Postiz |
 | credentials | un canal supprimé ne garde ni `token`, ni `refreshToken`, ni `customInstanceDetails` (`deleteChannel`, remplacement d'un canal, recopie `oneTimeToken` LinkedIn) |
+| cookies | `COOKIE_DOMAIN` (optionnelle) remplace le domaine de cookie calculé, pour un hôte placé sous un suffixe public que `tldts` ne connaît pas encore (`*.hstgr.cloud`) : sinon le navigateur refuse la session sans message |
 | ci | `.github/workflows/pilotai-image.yml` : tag `pilotai-v<upstream>.<n>` → `ghcr.io/david72220/postiz-app:<upstream>-pilotai.<n>` (amd64) |
 
 Fournisseurs pris en charge par le choix public : `facebook`, `instagram` (via une Page), `linkedin-page`
