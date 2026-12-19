@@ -13,6 +13,7 @@ Le code modifié est public ici, conformément à l'article 13 de l'AGPL.
 | frontend | page de retour : si l'application d'origine a demandé un retour (`returnURL`) et que le canal attend sa Page, redirection immédiate au lieu de l'écran de choix Postiz |
 | credentials | un canal supprimé ne garde ni `token`, ni `refreshToken`, ni `customInstanceDetails` (`deleteChannel`, remplacement d'un canal, recopie `oneTimeToken` LinkedIn) |
 | cookies | `COOKIE_DOMAIN` (optionnelle) remplace le domaine de cookie calculé, pour un hôte placé sous un suffixe public que `tldts` ne connaît pas encore (`*.hstgr.cloud`) : sinon le navigateur refuse la session sans message |
+| instagram errors | `instagram-standalone` : chaque réponse Meta de la connexion (jeton court, jeton long, profil) est contrôlée (`instagram.standalone.errors.pilotai.ts`). Un échec affiche « Instagram : étape … refusée par Meta (type code/sous-code) : message » au lieu du faux « Invalid API key », et le journal ne porte que l'étape, les codes et les noms de clés reçus (jamais une valeur ; chaîne de 40 caractères ou plus masquée) |
 | ci | `.github/workflows/pilotai-image.yml` : tag `pilotai-v<upstream>.<n>` → `ghcr.io/david72220/postiz-app:<upstream>-pilotai.<n>` (amd64) |
 
 Fournisseurs pris en charge par le choix public : `facebook`, `instagram` (via une Page), `linkedin-page`
