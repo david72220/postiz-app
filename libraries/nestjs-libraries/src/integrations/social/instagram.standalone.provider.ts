@@ -7,9 +7,11 @@ import {
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 import dayjs from 'dayjs';
 import {
+  NotEnoughScopes,
   SocialAbstract,
   ValidityMedia,
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
+import { metaFailure } from '@gitroom/nestjs-libraries/integrations/social/instagram.standalone.errors.pilotai';
 import { InstagramDto } from '@gitroom/nestjs-libraries/dtos/posts/providers-settings/instagram.dto';
 import { InstagramProvider } from '@gitroom/nestjs-libraries/integrations/social/instagram.provider';
 import { META_GRAPH_API_VERSION } from '@gitroom/nestjs-libraries/integrations/social/facebook.provider';
@@ -125,6 +127,13 @@ export class InstagramStandaloneProvider
     };
   }
 
+  private failOnMeta(step: string, json: any, field: string) {
+    const failure = metaFailure(step, json, field);
+    if (failure) {
+      throw new NotEnoughScopes(failure);
+    }
+  }
+
   async authenticate(params: {
     code: string;
     codeVerifier: string;
@@ -150,8 +159,9 @@ export class InstagramStandaloneProvider
         body: formData,
       })
     ).json();
+    this.failOnMeta('jeton court', getAccessToken, 'access_token');
 
-    const { access_token, expires_in, ...all } = await (
+    const longToken = await (
       await fetch(
         'https://graph.instagram.com/access_token' +
           '?grant_type=ig_exchange_token' +
@@ -160,14 +170,18 @@ export class InstagramStandaloneProvider
           `&access_token=${getAccessToken.access_token}`
       )
     ).json();
+    this.failOnMeta('jeton long', longToken, 'access_token');
+    const { access_token } = longToken;
 
     this.checkScopes(this.scopes, getAccessToken.permissions);
 
-    const { user_id, name, username, profile_picture_url } = await (
+    const profile = await (
       await fetch(
         `https://graph.instagram.com/${META_GRAPH_API_VERSION}/me?fields=user_id,username,name,profile_picture_url&access_token=${access_token}`
       )
     ).json();
+    this.failOnMeta('profil', profile, 'user_id');
+    const { user_id, name, username, profile_picture_url } = profile;
 
     return {
       id: user_id,
